@@ -1,29 +1,49 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<title>C85</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ece6d6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171a16" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Walk a little builder around and lay blocks.">
+  <title>Block Builder</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23a5532f'/%3E%3Cpath d='M0 3h8M0 6h8M4 0v3M2 3v3M5 6v2' stroke='%23ece6d6' stroke-width='.7'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Block Builder</h1>
+    <p class="readout">Width <output id="current_width">30</output> <span aria-hidden="true">·</span> Height <output id="current_height">30</output></p>
+    <div class="tools">
+      <button type="button" id="undo" disabled>Undo</button>
+      <button type="button" id="clear" disabled>Clear</button>
+    </div>
+  </header>
 
-<link rel="stylesheet" href="style.css">
+  <main id="stage">
+    <canvas id="myCanvas" tabindex="0" aria-label="Building area. Arrow keys move, letter keys place blocks, Shift P and Shift M change block size."></canvas>
+  </main>
 
-<script src="fabric.js"></script>
-<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
+  <section class="controls" aria-label="Controls">
+    <div class="palette" id="palette" role="group" aria-label="Place a block"></div>
 
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    <div class="dpad" role="group" aria-label="Move">
+      <button type="button" data-dir="up" aria-label="Move up"><svg viewBox="0 0 10 10"><path d="M5 2 9 8H1z"/></svg></button>
+      <button type="button" data-dir="left" aria-label="Move left"><svg viewBox="0 0 10 10"><path d="M2 5 8 1v8z"/></svg></button>
+      <button type="button" data-dir="right" aria-label="Move right"><svg viewBox="0 0 10 10"><path d="M8 5 2 9V1z"/></svg></button>
+      <button type="button" data-dir="down" aria-label="Move down"><svg viewBox="0 0 10 10"><path d="M5 8 1 2h8z"/></svg></button>
+    </div>
 
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
+    <div class="size" role="group" aria-label="Block size">
+      <span>Size</span>
+      <button type="button" id="smaller" aria-label="Smaller blocks (Shift M)">&minus;</button>
+      <button type="button" id="bigger" aria-label="Bigger blocks (Shift P)">+</button>
+    </div>
+  </section>
 
-<body class="body_background">
-
-	<center>
-
-	<h2 class="btn-primary">MINECRAFT</h2>
-
-	<div id="head_info" class="btn-danger">
-		<h3>Current Width  = <span id="current_width">30</span></h3>
-		<h3>Current Height  = <span id="current_height">30</span></h3></h3>
-	</div>
-<canvas width="1000" height="600" id="myCanvas"></canvas>
-	</center>
-	<script src="main.js"></script>
+  <p class="hint">Arrows move. Letters place blocks. <kbd>Shift</kbd>+<kbd>P</kbd> bigger, <kbd>Shift</kbd>+<kbd>M</kbd> smaller. You can also tap the area to jump there, or drag a block.</p>
+  <noscript><p class="hint">Block Builder needs JavaScript.</p></noscript>
 </body>
 </html>

@@ -1,41 +1,150 @@
-.body_background 
-{
-    background-image: url("https://i.ytimg.com/vi/Dg0IjOzopYU/maxresdefault.jpg");
-    background-position: center;
-    background-size: cover;
+:root {
+  color-scheme: light dark;
+  --paper: #ece6d6;
+  --sheet: #f8f4e9;
+  --ink: #232820;
+  --soft: #5d6354;
+  --grid: #dcd4bf;
+  --key: #fbf8ef;
+  --edge: #232820;
+  --accent: #a5421d;
 }
-#myCanvas
-{
-    border-width:10px;
-    background-color: white; 
-    border-style:ridge;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171a16;
+    --sheet: #20241e;
+    --ink: #e8e4d6;
+    --soft: #a3a795;
+    --grid: #2e332b;
+    --key: #2a2f27;
+    --edge: #7d8371;
+    --accent: #e8834f;
+  }
 }
 
-h2
-{
-	border-radius: 10px;
-	width: 200px;
-	padding: 5px;
- }
-h3
-{
-	display: inline-block;
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template: "head" auto "stage" minmax(0, 1fr) "controls" auto "hint" auto / minmax(0, 1fr);
+  gap: 10px;
+  padding:
+    max(10px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.4 ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
-span
-{
-	color: black;	
+
+header { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+h1 { font-size: 19px; text-transform: uppercase; border-bottom: 4px solid var(--accent); }
+.readout { color: var(--soft); order: 3; width: 100%; }
+.readout output { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tools { margin-left: auto; display: flex; gap: 8px; }
+
+button {
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--key);
+  border: 2px solid var(--edge);
+  border-radius: 3px;
+  box-shadow: 0 3px 0 var(--edge);
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
-a
-{
-	text-decoration: none;
-	font-size: 20px;
-	padding: 10px;
-    float: left;
-    border-radius: 10px;
+button:active, button.is-down { transform: translateY(3px); box-shadow: none; }
+button:disabled { opacity: .4; cursor: default; transform: none; }
+button:focus-visible, canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tools button { padding: 0 12px; }
+#clear.arm { background: var(--accent); color: var(--sheet); }
+
+main { grid-area: stage; position: relative; min-height: 0; border: 2px solid var(--edge); background: var(--sheet); }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+.controls {
+  grid-area: controls;
+  display: grid;
+  grid-template: "palette palette" auto "dpad size" auto / auto 1fr;
+  gap: 12px;
+  align-items: center;
 }
-#head_info
-{
-	width: 600px;
-	border-radius: 10px;
-	margin-bottom: 10px;
+.palette { grid-area: palette; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.palette button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px 3px; position: relative; font-size: 11px; font-weight: 400; }
+.palette canvas { position: static; width: 28px; height: 28px; image-rendering: pixelated; }
+.palette kbd { display: none; position: absolute; top: 2px; right: 4px; color: var(--soft); }
+
+.dpad {
+  grid-area: dpad;
+  display: grid;
+  grid-template: ". u ." 48px "l . r" 48px ". d ." 48px / 52px 52px 52px;
+}
+.dpad [data-dir="up"] { grid-area: u; }
+.dpad [data-dir="left"] { grid-area: l; }
+.dpad [data-dir="right"] { grid-area: r; }
+.dpad [data-dir="down"] { grid-area: d; }
+.dpad svg { width: 18px; height: 18px; fill: currentColor; pointer-events: none; }
+
+.size { grid-area: size; justify-self: end; display: grid; grid-template-columns: 56px 56px; gap: 10px; text-align: center; }
+.size span { grid-column: 1 / -1; color: var(--soft); }
+.size button { height: 56px; font-size: 24px; }
+
+.hint { grid-area: hint; display: none; color: var(--soft); font-size: 13px; }
+kbd { font: inherit; font-size: 11px; }
+.hint kbd { border: 1px solid var(--soft); padding: 0 3px; }
+
+/* Wide screens: controls move to a side column. */
+@media (min-width: 820px), (orientation: landscape) and (min-width: 560px) {
+  body {
+    grid-template: "head head" auto "stage controls" minmax(0, 1fr) "hint hint" auto / minmax(0, 1fr) 236px;
+    column-gap: 14px;
+  }
+  .readout { order: 0; width: auto; }
+  .controls { grid-template: "palette" auto "dpad" auto "size" auto / 1fr; align-content: start; overflow-y: auto; min-height: 0; padding: 0 3px 5px 0; justify-items: center; }
+  .palette { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .size { justify-self: center; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .hint { display: block; }
+  .palette kbd { display: block; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+}
+/* Short landscape phones: fit palette, d-pad and size without scrolling. */
+@media (orientation: landscape) and (max-height: 520px) {
+  body { gap: 6px 10px; grid-template-columns: minmax(0, 1fr) 320px; }
+  .readout { order: 0; width: auto; font-size: 13px; }
+  h1 { font-size: 15px; }
+  .tools button { min-height: 36px; }
+  .controls { grid-template: "palette palette" auto "dpad size" auto / auto 1fr; gap: 8px; align-content: center; }
+  .palette { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .palette canvas { width: 20px; height: 20px; }
+  .palette span { display: none; }
+  .dpad { grid-template: ". u ." 42px "l . r" 42px ". d ." 42px / 50px 50px 50px; }
+  .dpad button { min-height: 0; }
+}
+/* Small portrait phones: give the building area more of the screen. */
+@media (orientation: portrait) and (max-height: 640px) {
+  body { gap: 6px; }
+  h1 { font-size: 15px; }
+  .readout { font-size: 12px; line-height: 1; }
+  .tools button { min-height: 34px; }
+  .controls { gap: 8px; }
+  .palette { gap: 5px; }
+  .palette button { min-height: 40px; padding: 4px 2px; }
+  .palette canvas { width: 24px; height: 24px; }
+  .palette span { display: none; }
+  .dpad { grid-template: ". u ." 40px "l . r" 40px ". d ." 40px / 52px 52px 52px; }
+  .dpad button { min-height: 0; }
+  .size button { height: 48px; }
 }
